@@ -71,7 +71,7 @@ install.packages("tidyverse")
 
 ## Duration
 
-Around n minutes
+Around 60 minutes
 
 ## Use case(s)
 
@@ -131,7 +131,7 @@ The following examples demonstrate tracking the resources needed for
 computation on a local system. Importantly, measurements are made at the level
 of the machine. For accurate comparisons, ensure that no other compute- or
 memory-intensive programs (e.g. browsers, long-running analysis tasks) are
-running.
+running at the same time.
 
 ```{r}
 #| eval: false
@@ -145,7 +145,7 @@ carbon_init(
 )
 ```
 
-This starts CodeCarbon in the background. The first install may take a few
+This code starts CodeCarbon in the background. The first install may take a few
 minutes while the Python environment is set up.
 
 The first line quietens CodeCarbon, which otherwise prints a progress line for
@@ -157,7 +157,7 @@ A CSV of results will be saved to `tidycarbon_results/emissions_r.csv`.
 Results are always appended to this file, so it is the source of truth for
 all tracking done in the project.
 
-By default CodeCarbon looks up the country the machine is in, with one request
+By default, CodeCarbon looks up the country the machine is in, with one request
 to a geolocation service, to estimate the carbon intensity of its electricity.
 `offline = TRUE` with `country_iso_code` skips that request.
 
@@ -277,6 +277,8 @@ emissions <- books_emit |>
     co2e_mg  = emissions_total * 1e6,
     water_consumed
   )
+
+print(emissions)
 ```
 
 The selected columns:
@@ -354,7 +356,7 @@ lda_steps |>
 ```
 
 Preparing the text is a small fraction of the total. Almost all of the energy
-goes into fitting the model:
+goes into fitting the model as we can visualize in this plot:
 
 ```{r}
 #| label: lda-plot
@@ -380,7 +382,7 @@ tidytext with dictionaries, then move to quanteda sentiments and latent semantic
 
 #### Data Preparation
 
-Sentiment is scored sentence by sentence, for every sentence of
+Sentiment is scored sentence by sentence, for every sentence of the novel 
 *Pride and Prejudice*. The data has one row per printed line.
 `unnest_sentences()` splits text into sentences. 
 
@@ -405,7 +407,7 @@ pride
 
 #### Dictionary Sentiment using TidyText
 
-The first approach is to sentences into words, join the bing lexicon, 
+The first approach is to break sentences into words, join the bing lexicon, 
 and count positive against negative words, with a neutral category based on 
 our thresholds. 
 
@@ -506,7 +508,7 @@ table(
 )
 ```
 
-`carbon_bench()` is used to compare the efficiency of two functions directly. It 
+Beyond comparing the label distributions, our main interest here is the emissions each approach produces. `carbon_bench()` is used to compare the efficiency of two functions directly. It 
 runs each approach repeatedly, in random order, and plots the results:
 
 ```{r}
@@ -532,9 +534,11 @@ bench |>
 autoplot(bench, metric = "energy_consumed")
 ```
 
+*@sean: 1-2 sentences on interpreting the plot*
+
 #### Latent semantic scaling
 
-[LSX](https://koheiw.github.io/LSX/) implements latent semantic scaling
+Let's look at a third approach to analyzing sentiment. [LSX](https://koheiw.github.io/LSX/) implements latent semantic scaling
 (LSS) [@watanabe:2020:lss], a semi-supervised approach. Instead of a fixed dictionary, it starts
 from a small set of seed words and learns the polarity of every other word
 from the texts themselves, by fitting a model of how words co-occur. We compare
@@ -569,9 +573,9 @@ bind_rows(
 ```
 
 This isn't a perfect comparison because LSS measures polarity (positive - negative).
-However it is another approach to sentiment analysis that adds a level of context missing 
+However, it is another approach to sentiment analysis that adds a level of context missing 
 in dictionary approaches. More complex approaches require model training, using 
-the results from pre-trained models, or calls to external APIs. 
+the results from pre-trained models, or calls to external APIs. Now, let's compare the emissions again with `carbon_bench()`.  
 
 ```{r}
 bench_lss <- carbon_bench(
@@ -596,6 +600,7 @@ bench_lss |>
 autoplot(bench_lss, metric = "energy_consumed")
 ```
 
+*@sean: 1-2 sentences on interpreting the plot*
 
 
 #### Tracking the Emissions of More Computationally Complex Methods
@@ -708,7 +713,7 @@ llm |>
 
 ## Conclusion
 
-Now you know how to track the time, energy, emissions and water use of R code, from whole scripts to single pipeline steps and LLM API calls, and how to compare the energy use of alternative methods.
+In this tutorial, you learned how to track the runtime, energy use, emissions, and water use of R code, from whole scripts down to individual pipeline steps and LLM API calls, and how to compare the environmental footprint of alternative methods.
 
 ## Technical Details
 
